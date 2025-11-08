@@ -1,0 +1,21 @@
+{
+  "name": "Low Tide 🌊",
+  "short_name": "Low Tide",
+  "description": "A chill, teen-friendly chat app with positive vibes.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#a8edea",
+  "theme_color": "#023047",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

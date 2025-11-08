@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Low Tide 🌊</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#023047">
+<link rel="apple-touch-icon" href="logo.png">
+
+<style>
+:root{
+  --bg1:#a8edea;
+  --bg2:#fbc2eb;
+}
+
+body{
+  margin:0; padding:0;
+  min-height:100vh;
+  font-family:'Comic Neue','Shadows Into Light',cursive,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  background-size:400% 400%;
+  display:flex; justify-content:center; align-items:flex-start;
+  transition:background 2s ease-in-out;
+  color:#023047;
+}
+
+.card{
+  background:rgba(255,250,240,0.95);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:6px 6px 0 #8ecae6;
+  width:90%; max-width:700px;
+  margin:20px 0;
+  box-sizing: border-box;
+}
+
+h1,h2{
+  margin:8px 0;
+  text-align:center;
+  font-family:'Shadows Into Light';
+}
+
+input,textarea,button{
+  width:100%;
+  box-sizing:border-box;
+  padding:12px; 
+  margin:8px 0;
+  border-radius:20px; 
+  border:2px dashed #a2d2ff;
+  background:#fff;
+  font-family:'Comic Neue',cursive;
+}
+
+button{
+  cursor:pointer;
+  font-weight:bold;
+  background:#caf0f8;
+  border-color:#90e0ef;
+  transition:transform 0.2s, background 0.2s;
+}
+
+button:hover{
+  transform:scale(1.03) rotate(-1deg); 
+  background:#90e0ef;
+}
+
+#chat-container{
+  display:none;
+  flex-direction: column;
+  align-items: stretch; /* stretch elements to full width */
+  width:100%;
+}
+
+#messages{
+  width:100%; 
+  max-height:300px; 
+  overflow-y:auto;
+  border:3px dashed #a2d2ff; 
+  border-radius:16px;
+  background:rgba(253,246,240,0.95);
+  display:flex; 
+  flex-direction:column; 
+  font-family:monospace; 
+  font-size:0.9em;
+  padding:10px;
+  margin-bottom:8px;
+  box-sizing: border-box;
+}
+
+.message{
+  margin-bottom:6px;
+  padding:8px;
+  border-radius:12px;
+  background:#e0f7fa;
+  box-shadow:2px 2px 0 #8ecae6;
+  max-width:90%;
+  word-wrap:break-word;
+  color:#023047;
+}
+
+.message .meta{
+  font-size:0.75em;
+  opacity:0.7;
+  margin-bottom:4px;
+}
+
+#prompt{
+  margin-bottom:6px;
+  text-align:center;
+  font-style:italic;
+}
+
+#message-input{
+  width:100%;
+  resize: vertical;
+}
+
+#chat-container > div[style*="display:flex; gap:8px"]{
+  display:flex;
+  gap:8px;
+  flex-wrap: wrap;
+  justify-content:flex-start;
+}
+
+#happiness-meter{
+  width:100%;
+  height:24px;
+  background:#fff;
+  border:2px dashed #a2d2ff;
+  border-radius:12px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  margin-top:10px;
+}
+
+#happiness-bar{
+  height:100%;
+  width:50%;
+  background:linear-gradient(90deg,#ffc8dd,#bde0fe);
+  transition:width 0.5s ease;
+}
+
+#tide-notes{
+  width:100%;
+  margin-top:12px;
+  padding:10px;
+  border:2px dashed #90e0ef;
+  border-radius:12px;
+  background:#fff8f8;
+  text-align:center;
+  font-family:'Comic Neue';
+  display:flex; 
+  flex-direction:column; 
+  gap:6px;
+}
+
+.floating-btn-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 999;
+}
+
+.floating-btn {
+  padding: 14px 20px;
+  border-radius: 50px;
+  font-size: 1em;
+  width: auto;
+  max-width: 200px;
+  white-space: nowrap;
+}
+
+#overlay{
+  display:none;
+  position:fixed;
+  top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.3);
+  z-index:998;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  z-index:999;
+  background:#fff;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:6px 6px 0 #8ecae6;
+  width:90%;
+  max-width:400px;
+  box-sizing: border-box;
+}
+
+.small{
+  font-size:0.85em;
+}
+
+#poll-modal button, #tide-notes button{
+  width:auto;
+  display:inline-block;
+  margin:4px 4px 4px 0;
+  padding:6px 12px;
+  border-radius:12px;
+  font-size:0.9em;
+}
+/* MOD PANEL */
+#mod-panel input, 
+#mod-panel button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#mod-panel button {
+  margin-top: 6px;
+  background: #ffccd5;
+  border-color: #ff9aa2;
+}
+
+#mod-panel button:hover {
+  background: #ff9aa2;
+  transform: scale(1.03) rotate(-1deg);
+}
+
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Shadows+Into+Light&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.42.3/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3.2.0/dist/email.min.js"></script>
+</head>
+
+<body>
+<!-- LOGIN -->
+<div class="card" id="login-card">
+  <h1>Low Tide 🌊</h1>
+  <input id="login-username" placeholder="Username">
+  <input id="login-password" placeholder="Password" type="password">
+  <button onclick="enterChat()">Dive In</button>
+</div>
+<div class="floating-btn-container">
+  <button class="floating-btn" onclick="openBottleModal()">🌊 Bottle</button>
+  <button class="floating-btn" onclick="openPollModal()">📊 Poll</button>
+</div>
+
+<!-- CHAT -->
+<div class="card" id="chat-container">
+  <h2>Lo-Fi Tide Chat</h2>
+  <div id="prompt"></div>
+  <div id="messages"></div>
+  <textarea id="message-input" rows="2" placeholder="Drop a chill thought..."></textarea>
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button onclick="sendMessage()">Send</button>
+    <button class="floating-btn" onclick="openBottleModal()">🌊 Bottle</button>
+    <button class="floating-btn" style="right:120px;" onclick="openPollModal()">📊 Poll</button>
+  </div>
+  <div id="happiness-meter"><div id="happiness-bar"></div></div>
+  <div id="tide-notes"></div>
+  <button onclick="showRules()">Rules</button>
+  <button onclick="logout()">Leave</button>
+</div>
+
+<!-- MOD PANEL -->
+<div class="card" id="mod-panel" style="display:none;">
+  <h2>Mod Panel 🦀</h2>
+  <input id="ban-input" placeholder="Username to ban">
+  <button onclick="permaBan()">Perma-Ban</button>
+  <div id="banned-display" class="small" style="margin-top:8px;"></div>
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay"></div>
+
+<!-- BOTTLE MODAL -->
+<div class="modal" id="bottle-modal">
+  <h2>Message in a Bottle</h2>
+  <textarea id="bottle-text" rows="4" placeholder="Write something supportive..."></textarea>
+  <button onclick="sendBottle()">Send</button>
+  <button onclick="closeBottleModal()">Cancel</button>
+  <div id="bottle-msg" class="small"></div>
+</div>
+
+<!-- POLL MODAL -->
+<div class="modal" id="poll-modal">
+  <h2>Create Poll</h2>
+  <input id="poll-question" placeholder="Question">
+  <input id="poll-options" placeholder="Options (comma separated)">
+  <button onclick="submitPoll()">Create</button>
+  <button onclick="closePollModal()">Cancel</button>
+  <div id="poll-msg" class="small"></div>
+</div>
+
+<!-- RULES MODAL -->
+<div class="modal" id="rules-card">
+  <h2>Community Rules</h2>
+  <ul style="text-align:left;">
+    <li>Be kind & respectful at all times.</li>
+    <li>No toxicity or harassment.</li>
+    <li>Predatory behavior = instant permaban.</li>
+    <li>Moderator decisions are final.</li>
+  </ul>
+  <button onclick="hideRules()">Back</button>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js";
+
+/* ============================
+   Low Tide — Fully Fixed Client
+   ============================ */
+
+/* CONFIG */
+const SUPABASE_URL = "https://tuuaxhlorxlvjwhjlxxe.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1dWF4aGxvcnhsdmp3aGpseHhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MjE2MDEsImV4cCI6MjA3NTI5NzYwMX0.HjJq1QA6fPVypPOVuzSSrMz4ycd3V2ocmVGqfxFVHDs";
+const MOD_EMAILS = ["swarup.kadam17@gmail.com","agarwalpahal5@gmail.com","diya.thanuj@gmail.com","bandyopadhyay.aaroosh@gmail.com"];
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+if (window.emailjs) emailjs.init("kF8oBzDIb2iJYuHVs");
+
+/* STATE */
+let username = null;
+let isModerator = false;
+let bannedUsers = [];
+let toxicCount = {};
+let messageChannel = null;
+const CACHE_KEY = "globalMessages";
+const CACHE_LIMIT = 500;
+
+/* ============================
+   Utilities
+   ============================ */
+const BASE_BAD = ["fuck","shit","bitch","asshole","damn","idiot","moron","stupid","loser","dumb","hate","trash"];
+function normalizeToken(tok){
+  let s = tok.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"");
+  s = s.replace(/0/g,'o').replace(/1/g,'i').replace(/@/g,'a').replace(/5/g,'s').replace(/!/g,'i').replace(/3/g,'e');
+  s = s.replace(/[^a-z]/g,'').replace(/(.)\1{2,}/g,'$1$1');
+  return s;
+}
+function tokenIsBad(tok){ const n = normalizeToken(tok); return BASE_BAD.some(b => n === b || n.includes(b)); }
+function censorMessage(text){
+  return (text.match(/\S+|\s+/g)||[]).map(p => {
+    if(/\S/.test(p) && /[a-z0-9]/i.test(p) && tokenIsBad(p)) return '****';
+    return p;
+  }).join('');
+}
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function displayChatBubble(sender, content){
+  sender = sender || "anon";
+  content = content || "";
+  const container = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "message";
+  div.innerHTML = `<div class="small meta">${escapeHtml(sender)}</div><div>${escapeHtml(content)}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+/* ============================
+   Cache
+   ============================ */
+function readCache(){
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); }
+  catch { return []; }
+}
+function writeCache(arr){
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(arr.slice(-CACHE_LIMIT))); }
+  catch(e){ console.warn("cache write failed", e); }
+}
+function pushToCache(msg){
+  if (!msg) return;
+  const arr = readCache();
+  arr.push(msg);
+  const seen = new Map();
+  const filtered = [];
+  for(const m of arr.slice(-CACHE_LIMIT*2)){
+    const key = `${m.sender}|${m.content}|${m.created_at||""}`;
+    if(!seen.has(key)){
+      seen.set(key,true);
+      filtered.push(m);
+    }
+  }
+  writeCache(filtered);
+}
+
+/* ============================
+   Load messages
+   ============================ */
+async function loadMessages(){
+  const container = document.getElementById("messages");
+  container.innerHTML = "";
+  const cached = readCache();
+  cached.forEach(m => displayChatBubble(m.sender, m.content));
+
+  const { data, error } = await supabaseClient.from("messages").select("id,sender,content,created_at").order("created_at",{ascending:true}).limit(500);
+  if (error){
+    console.error("Auto-refresh error:", error);
+    return;
+  }
+
+  const mapKey = m => `${m.sender}|${m.content}|${m.created_at||""}`;
+  const tempMap = new Map();
+  data.forEach(m => tempMap.set(mapKey(m), m));
+  cached.forEach(m => { if(!tempMap.has(mapKey(m))) tempMap.set(mapKey(m), m); });
+  const combined = Array.from(tempMap.values()).sort((a,b)=>{
+    const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+    return ta - tb;
+  });
+  writeCache(combined.slice(-CACHE_LIMIT));
+  container.innerHTML = "";
+  combined.forEach(m => displayChatBubble(m.sender, m.content));
+}
+
+/* ============================
+   Send message
+   ============================ */
+async function sendMessage(){
+  const input = document.getElementById("message-input");
+  if(!input) return;
+  const raw = input.value.trim();
+  if (!raw) return;
+  if (bannedUsers.includes(username)) return alert("You are banned.");
+
+  const cens = censorMessage(raw);
+  const { data, error } = await supabaseClient.from("messages").insert([{ sender: username, content: cens, created_at: new Date().toISOString() }]).select("*");
+  if (error) return console.error(error);
+  const msg = data?.[0] || { sender: username, content: cens, created_at: new Date().toISOString() };
+  displayChatBubble(username, cens);
+  pushToCache(msg);
+  globalBC.postMessage(msg);
+  input.value = "";
+
+  if (tokenIsBad(raw)){
+    toxicCount[username] = (toxicCount[username]||0) + 1;
+    if (toxicCount[username] >= 5) notifyModsToxic(username);
+  }
+}
+
+/* ============================
+   Realtime
+   ============================ */
+function setupRealtime(){
+  if (messageChannel){
+    try { messageChannel.unsubscribe(); } catch {}
+  }
+  messageChannel = supabaseClient
+    .channel("public:messages")
+    .on("postgres_changes", { event:"INSERT", schema:"public", table:"messages" }, payload=>{
+      const m = payload.new;
+      displayChatBubble(m.sender, m.content);
+      pushToCache(m);
+      globalBC.postMessage(m);
+    })
+    .subscribe(status=>console.log("Realtime status:", status));
+}
+
+/* ============================
+   BroadcastChannel
+   ============================ */
+const globalBC = (()=> {
+  try {
+    const bc = new BroadcastChannel("lowtide_global");
+    bc.onmessage = (ev) => {
+      const m = ev.data;
+      displayChatBubble(m.sender, m.content);
+      pushToCache(m);
+    };
+    return bc;
+  } catch {
+    return { postMessage: ()=>{} };
+  }
+})();
+
+/* ============================
+   Auth
+   ============================ */
+window.enterChat = async function(){
+  const emailInput = document.getElementById("login-username");
+  const passInput = document.getElementById("login-password");
+  if(!emailInput || !passInput) return alert("Login fields missing!");
+  const email = emailInput.value.trim();
+  const password = passInput.value.trim();
+  if(!email || !password) return alert("Enter email & password");
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error){
+    alert("Login failed: " + error.message);
+    return;
+  }
+  const user = data.user;
+  username = user.email;
+  isModerator = MOD_EMAILS.includes(username);
+
+  document.getElementById("login-card").style.display = "none";
+  document.getElementById("chat-container").style.display = "flex";
+
+  await refreshBanned();
+  await loadMessages();
+  setupRealtime();
+};
+
+/* ============================
+   Banning
+   ============================ */
+async function refreshBanned(){
+  const { data, error } = await supabaseClient.from("banned_users").select("*");
+  if (!error) bannedUsers = data.map(r=>r.email);
+}
+
+/* ============================
+   Toxic notifications
+   ============================ */
+function notifyModsToxic(user){
+  MOD_EMAILS.forEach(e=>{
+    if (window.emailjs){
+      emailjs.send("service_l7avq2v","Auto-Reply",{to_email:e,user:user})
+        .then(()=>console.log("Mod notified"))
+        .catch(err=>console.error(err));
+    }
+  });
+}
+
+/* ============================
+   Auth persistence
+   ============================ */
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session?.user){
+    username = session.user.email;
+    document.getElementById("login-card").style.display = "none";
+    document.getElementById("chat-container").style.display = "flex";
+    loadMessages();
+    setupRealtime();
+  }
+});
+
+/* ============================
+   Bottles & Polls
+   ============================ */
+const bottles = [
+  "What’s one thing you’re grateful for today?",
+  "If you could send one message to your past self, what would it be?",
+  "Describe your mood in one word.",
+  "Who’s someone you miss talking to?",
+  "If you could teleport anywhere right now, where would you go?",
+  "What’s your biggest goal for the week?",
+  "What’s a song that never fails to cheer you up?"
+];
+function showBottle() {
+  const random = bottles[Math.floor(Math.random() * bottles.length)];
+  const box = document.getElementById("bottle");
+  if (box) box.textContent = random;
+}
+
+const polls = [
+  { question: "Would you rather explore the deep sea or outer space?", options: ["Deep sea", "Outer space"] },
+  { question: "Are you more productive in the morning or at night?", options: ["Morning", "Night"] },
+  { question: "Coffee or tea?", options: ["Coffee", "Tea"] },
+  { question: "Would you rather time travel to the past or future?", options: ["Past", "Future"] }
+];
+function showPoll() {
+  const pollBox = document.getElementById("poll");
+  if (!pollBox) return;
+  const p = polls[Math.floor(Math.random() * polls.length)];
+  pollBox.innerHTML = `
+    <p class="question">${p.question}</p>
+    ${p.options.map(opt=>`<button class="poll-btn" onclick="vote('${p.question}','${opt}')">${opt}</button>`).join("")}
+  `;
+}
+function vote(question, option) {
+  const key = `poll_vote_${question}`;
+  if (localStorage.getItem(key)) return alert("You already voted!");
+  localStorage.setItem(key, option);
+  const pollBox = document.getElementById("poll");
+  if (pollBox) pollBox.innerHTML = `<p>✅ You voted for <b>${option}</b></p>`;
+}
+
+function startPrompts() {
+  showBottle();
+  showPoll();
+  setInterval(showBottle, 1000*60*5);
+  setInterval(showPoll, 1000*60*10);
+}
+document.addEventListener("DOMContentLoaded", startPrompts);
+
+/* ============================
+   Auto-refresh every 1 second
+   ============================ */
+setInterval(async () => {
+  if (!username) return; // only refresh when logged in
+  try {
+    await loadMessages();
+  } catch(e) {
+    console.warn("Auto-refresh failed:", e);
+  }
+}, 1000);
+
+/* INIT */
+await refreshBanned();
+</script>
+
+
+</body>
+</html>
